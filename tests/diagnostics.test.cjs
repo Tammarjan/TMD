@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const {diagnose}=require('../diagnostics.js');
+const vec=(u,v)=>({u,v}),near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<t);
+const R=6371000,h=.5*Math.PI/180;
+let a=Array(5).fill(vec(10,0));near(diagnose(a,26,.5).total,0);
+a=[vec(10,0),vec(8,0),vec(12,0),vec(10,0),vec(10,0)];let d=diagnose(a,0,.5);near(d.total,4/(2*R*h)*1e5);near(d.speed,d.total);near(d.direction,0);
+a=[vec(10,0),vec(12,0),vec(8,0),vec(10,0),vec(10,0)];assert.ok(diagnose(a,0,.5).total<0);
+a=[vec(10,0),vec(8,6),vec(6,8),vec(8,-6),vec(8,6)];d=diagnose(a,25,.5);near(d.speed,0);near(d.direction,d.total);
+a=[vec(3,2),vec(5,8),vec(9,7),vec(3,-4),vec(-8,2)];d=diagnose(a,40,.25);near(d.total,d.speed+d.direction);
+a=Array(5).fill(vec(0,10));d=diagnose(a,45,.5);near(d.total,-10*Math.tan(Math.PI/4)*Math.sin(h)/h/R*1e5);
+a=Array(5).fill(vec(0,0));d=diagnose(a,0,.5);near(d.total,0);assert.ok(Number.isNaN(d.speed));
+assert.equal(diagnose([vec(NaN,0)],0,.5),null);console.log('8 diagnostic tests passed');
